@@ -1,13 +1,13 @@
-# Entidade `Operator` (Operador)
+# Entidade `ApparelOperator` (Operador)
 
-A entidade `Operator` representa a **Digital Shadow** de um operador na linha de produção têxtil em formato **NGSI-LD**, agregando o estado operacional atual, contexto produtivo (posto, ordem de fabrico, lote e operação), indicadores de ritmo/tempo e métricas ergonómicas[cite: 1].
+A entidade `ApparelOperator` representa a **Digital Shadow** de um operador na linha de produção têxtil em formato **NGSI-LD**, agregando o estado operacional atual, contexto produtivo (posto, ordem de fabrico, lote e operação), indicadores de ritmo/tempo e métricas ergonómicas[cite: 1].
 
 ## Identificação e Contexto
 
 | Campo / Atributo | Tipo / Valor | Descrição |
 | :--- | :--- | :--- |
-| `id` | `urn:ngsi-ld:Operator:OP-042` | Identificador único URN da instância do operador |
-| `type` | `Operator` | Tipo da entidade de contexto |
+| `id` | `urn:ngsi-ld:ApparelOperator:OP-042` | Identificador único URN da instância do operador |
+| `type` | `ApparelOperator` | Tipo da entidade de contexto |
 | `@context` | `["https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"]` | Contexto JSON-LD base NGSI-LD |[cite: 1]
 
 ---
@@ -61,8 +61,8 @@ As relações ligam a `Digital Shadow` do operador a outras entidades do domíni
 
 ```json
 {
-  "id": "urn:ngsi-ld:Operator:OP-042",
-  "type": "Operator",
+  "id": "urn:ngsi-ld:ApparelOperator:OP-042",
+  "type": "ApparelOperator",
   "@context": [
     "[https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld](https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld)"
   ],

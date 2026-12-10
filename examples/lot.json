@@ -1,0 +1,86 @@
+{
+  "id": "urn:ngsi-ld:ProductionLot:LOTE-03",
+  "type": "ProductionLot",
+  "@context": [
+    "https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"
+  ],
+  "lotStatus": {
+    "type": "Property",
+    "value": "IN_PROGRESS",
+    "observedAt": "2026-12-03T16:59:10Z",
+    "statusReason": {
+      "type": "Property",
+      "value": "ACTIVE_PRODUCTION"
+    }
+  },
+  "productionOrder": {
+    "type": "Relationship",
+    "object": "urn:ngsi-ld:ProductionOrder:OF-2026-884",
+    "observedAt": "2026-12-03T16:59:10Z"
+  },
+  "currentOperation": {
+    "type": "Relationship",
+    "object": "urn:ngsi-ld:Operation:OPR-COSTURA-CAVA",
+    "observedAt": "2026-12-03T17:15:10Z"
+  },
+  "activeWorkstations": {
+    "type": "Relationship",
+    "object": [
+      "urn:ngsi-ld:Workstation:POSTO-12"
+    ],
+    "observedAt": "2026-12-03T17:15:10Z"
+  },
+  "assignedOperators": {
+    "type": "Relationship",
+    "object": [
+      "urn:ngsi-ld:ApparelOperator:OP-042"
+    ],
+    "observedAt": "2026-12-03T17:15:10Z"
+  },
+  "plannedQuantity": {
+    "type": "Property",
+    "value": 200,
+    "unitCode": "H87",
+    "observedAt": "2026-12-03T16:00:00Z"
+  },
+  "completedQuantity": {
+    "type": "Property",
+    "value": 48,
+    "unitCode": "H87",
+    "observedAt": "2026-12-03T17:15:10Z"
+  },
+  "defectiveQuantity": {
+    "type": "Property",
+    "value": 1,
+    "unitCode": "H87",
+    "observedAt": "2026-12-03T17:15:10Z"
+  },
+  "lotProgress": {
+    "type": "Property",
+    "value": 24.0,
+    "unitCode": "P1",
+    "observedAt": "2026-12-03T17:15:10Z"
+  },
+  "lotElapsedTime": {
+    "type": "Property",
+    "value": 3420.0,
+    "unitCode": "SEC",
+    "observedAt": "2026-12-03T17:15:10Z"
+  },
+  "lotTimeDeviation": {
+    "type": "Property",
+    "value": 120.0,
+    "unitCode": "SEC",
+    "observedAt": "2026-12-03T17:15:10Z",
+    "expectedLotTime": {
+      "type": "Property",
+      "value": 3300.0,
+      "unitCode": "SEC"
+    },
+    "deviationPercentage": {
+      "type": "Property",
+      "value": 3.64,
+      "unitCode": "P1"
+    }
+  }
+}
