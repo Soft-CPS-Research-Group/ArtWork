@@ -4,9 +4,10 @@ Documentação técnica dos módulos de **Digital Shadow** desenvolvidos no âmb
 
 ## Páginas Disponíveis
 
-* **[Entidade Operator (`ApparelOperator`)](./operator.md):** Especificação completa do modelo NGSI-LD, propriedades, relações, métricas de desempenho e indicadores ergonómicos do operador.
-* **Entidade Lot *(em preparação)*:** Especificação do modelo NGSI-LD para acompanhamento do lote de produção têxtil.
+* **[Entidade Operator (`ApparelOperator`)](./operator.md):** Especificação completa do modelo NGSI-LD, propriedades, relações, métricas de desempenho e indicadores ergonómicos da operadora (com foco em costura e expansível a outras operações de vestuário).
+* **[Entidade Lot (`ProductionLot`)](./lot.md):** Rascunho de especificação do modelo NGSI-LD para acompanhamento do lote de peças de vestuário ao longo da cadeia produtiva.
 * **Arquitetura e Ambiente Docker *(em preparação)*:** Visão geral do fluxo de dados com o FIWARE Orion Context Broker e execução dos contentores.
+
 
 ## Convenções do Modelo de Dados
 
