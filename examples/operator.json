@@ -1,0 +1,105 @@
+{
+  "id": "urn:ngsi-ld:Operator:OP-042",
+  "type": "Operator",
+  "@context": [
+    "https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"
+  ],
+  "operationalState": {
+    "type": "Property",
+    "value": "WORKING",
+    "observedAt": "2026-12-03T16:59:10Z",
+    "stateReason": {
+      "type": "Property",
+      "value": "ACTIVE_CYCLE"
+    }
+  },
+  "workstation": {
+    "type": "Relationship",
+    "object": "urn:ngsi-ld:Workstation:POSTO-12",
+    "observedAt": "2026-12-03T16:59:10Z"
+  },
+  "productionOrder": {
+    "type": "Relationship",
+    "object": "urn:ngsi-ld:ProductionOrder:OF-2026-884",
+    "observedAt": "2026-12-03T16:59:10Z"
+  },
+  "productionLot": {
+    "type": "Relationship",
+    "object": "urn:ngsi-ld:ProductionLot:LOTE-03",
+    "observedAt": "2026-12-03T16:59:10Z"
+  },
+  "operation": {
+    "type": "Relationship",
+    "object": "urn:ngsi-ld:Operation:OPR-COSTURA-CAVA",
+    "observedAt": "2026-12-03T16:59:10Z"
+  },
+  "currentAction": {
+    "type": "Property",
+    "value": {
+      "code": "POSICIONAR_PECA",
+      "name": "Posicionamento da manga na cava",
+      "sequenceNumber": 2
+    },
+    "observedAt": "2026-12-03T17:15:10Z"
+  },
+  "operatedPiecesCount": {
+    "type": "Property",
+    "value": 48,
+    "unitCode": "H87",
+    "observedAt": "2026-12-03T17:15:10Z",
+    "lotId": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:ProductionLot:LOTE-03"
+    }
+  },
+  "lotOperationElapsedTime": {
+    "type": "Property",
+    "value": 960.5,
+    "unitCode": "SEC",
+    "observedAt": "2026-12-03T17:15:10Z",
+    "lotId": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:ProductionLot:LOTE-03"
+    }
+  },
+  "operationTimeDeviation": {
+    "type": "Property",
+    "value": 48.5,
+    "unitCode": "SEC",
+    "observedAt": "2026-12-03T17:15:10Z",
+    "expectedOperationTime": {
+      "type": "Property",
+      "value": 912.0,
+      "unitCode": "SEC"
+    },
+    "deviationPercentage": {
+      "type": "Property",
+      "value": 5.32,
+      "unitCode": "P1"
+    }
+  },
+  "bestOperationCycleTime": {
+    "type": "Property",
+    "value": 18.4,
+    "unitCode": "SEC",
+    "observedAt": "2026-12-03T17:14:52Z",
+    "operationId": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Operation:OPR-COSTURA-CAVA"
+    }
+  },
+  "ergonomicsMetrics": {
+    "type": "Property",
+    "value": {
+      "source": "computer_vision",
+      "riskLevel": "medium",
+      "rulaScore": 4,
+      "neckAngleDeg": 22.5,
+      "trunkAngleDeg": 16.0,
+      "leftShoulderAngleDeg": 38.0,
+      "rightShoulderAngleDeg": 31.0,
+      "repetitiveMotionIndex": 0.74
+    },
+    "observedAt": "2026-12-03T17:15:12Z"
+  }
+}
