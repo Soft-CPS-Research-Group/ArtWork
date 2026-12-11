@@ -1,6 +1,8 @@
 # Ignore the temporary build artifacts directory
 build/
 
+wip/
+
 # Ignore system configuration files
 .DS_Store
 Thumbs.db

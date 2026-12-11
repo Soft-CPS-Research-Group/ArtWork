@@ -1,6 +1,6 @@
 # Entidade `ApparelOperator` (Operador)
 
-A entidade `ApparelOperator` representa a **Digital Shadow** de um operador na linha de produção têxtil em formato **NGSI-LD**, agregando o estado operacional atual, contexto produtivo (posto, ordem de fabrico, lote e operação), indicadores de ritmo/tempo e métricas ergonómicas[cite: 1].
+A entidade `ApparelOperator` representa a **Digital Shadow** de um operador na linha de produção têxtil em formato **NGSI-LD**, agregando o estado operacional atual, contexto produtivo (posto, ordem de fabrico, lote e operação), indicadores de ritmo/tempo e métricas ergonómicas.
 
 ## Identificação e Contexto
 
@@ -8,7 +8,7 @@ A entidade `ApparelOperator` representa a **Digital Shadow** de um operador na l
 | :--- | :--- | :--- |
 | `id` | `urn:ngsi-ld:ApparelOperator:OP-042` | Identificador único URN da instância do operador |
 | `type` | `ApparelOperator` | Tipo da entidade de contexto |
-| `@context` | `["https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"]` | Contexto JSON-LD base NGSI-LD |[cite: 1]
+| `@context` | `["https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"]` | Contexto JSON-LD base NGSI-LD |
 
 ---
 
@@ -16,8 +16,8 @@ A entidade `ApparelOperator` representa a **Digital Shadow** de um operador na l
 
 ### Estado e Ação Atual
 
-* **`operationalState`**: Estado atual do operador (`"WORKING"`), acompanhado pelo `observedAt` e pela subpropriedade `stateReason` (`"ACTIVE_CYCLE"`)[cite: 1].
-* **`currentAction`**: Objeto com a ação em curso no ciclo de trabalho, contendo[cite: 1]:
+* **`operationalState`**: Estado atual do operador (`"WORKING"`), acompanhado pelo `observedAt` e pela subpropriedade `stateReason` (`"ACTIVE_CYCLE"`).
+* **`currentAction`**: Objeto com a ação em curso no ciclo de trabalho, contendo:
   * `code`: código da ação (`"POSICIONAR_PECA"`)
   * `name`: descrição legível (`"Posicionamento da manga na cava"`)
   * `sequenceNumber`: ordem da ação na sequência (`2`)
@@ -25,16 +25,16 @@ A entidade `ApparelOperator` representa a **Digital Shadow** de um operador na l
 
 ### Produção, Tempos e Desempenho
 
-* **`operatedPiecesCount`**: Quantidade de peças trabalhadas (`48`, `unitCode`: `"H87"`), com `observedAt` e a relação `lotId` (`urn:ngsi-ld:ProductionLot:LOTE-03`)[cite: 1].
-* **`lotOperationElapsedTime`**: Tempo decorrido na operação do lote (`960.5`, `unitCode`: `"SEC"`), com `observedAt` e `lotId` (`urn:ngsi-ld:ProductionLot:LOTE-03`)[cite: 1].
-* **`operationTimeDeviation`**: Desvio de tempo face ao esperado (`48.5`, `unitCode`: `"SEC"`), com `observedAt` e as subpropriedades[cite: 1]:
+* **`operatedPiecesCount`**: Quantidade de peças trabalhadas (`48`, `unitCode`: `"H87"`), com `observedAt` e a relação `lotId` (`urn:ngsi-ld:ProductionLot:LOTE-03`).
+* **`lotOperationElapsedTime`**: Tempo decorrido na operação do lote (`960.5`, `unitCode`: `"SEC"`), com `observedAt` e `lotId` (`urn:ngsi-ld:ProductionLot:LOTE-03`).
+* **`operationTimeDeviation`**: Desvio de tempo face ao esperado (`48.5`, `unitCode`: `"SEC"`), com `observedAt` e as subpropriedades:
   * `expectedOperationTime`: tempo esperado (`912.0`, `unitCode`: `"SEC"`)
   * `deviationPercentage`: desvio percentual (`5.32`, `unitCode`: `"P1"`)
-* **`bestOperationCycleTime`**: Melhor tempo de ciclo registado para a operação (`18.4`, `unitCode`: `"SEC"`), com `observedAt` e `operationId` (`urn:ngsi-ld:Operation:OPR-COSTURA-CAVA`)[cite: 1].
+* **`bestOperationCycleTime`**: Melhor tempo de ciclo registado para a operação (`18.4`, `unitCode`: `"SEC"`), com `observedAt` e `operationId` (`urn:ngsi-ld:Operation:OPR-COSTURA-CAVA`).
 
 ### Ergonomia
 
-* **`ergonomicsMetrics`**: Indicadores ergonómicos recolhidos para o operador (`observedAt`), estruturados no objeto `value`[cite: 1]:
+* **`ergonomicsMetrics`**: Indicadores ergonómicos recolhidos para o operador (`observedAt`), estruturados no objeto `value`:
   * `source`: origem da medição (`"computer_vision"`)
   * `riskLevel`: nível de risco ergonómico (`"medium"`)
   * `rulaScore`: pontuação RULA (`4`)
@@ -48,12 +48,12 @@ A entidade `ApparelOperator` representa a **Digital Shadow** de um operador na l
 
 ## Relações (`Relationship`)
 
-As relações ligam a `Digital Shadow` do operador a outras entidades do domínio produtivo (cada uma com o respetivo `object` URN e `observedAt`)[cite: 1]:
+As relações ligam a `Digital Shadow` do operador a outras entidades do domínio produtivo (cada uma com o respetivo `object` URN e `observedAt`):
 
-* **`workstation`**: Posto de trabalho associado (`urn:ngsi-ld:Workstation:POSTO-12`)[cite: 1].
-* **`productionOrder`**: Ordem de fabrico ativa (`urn:ngsi-ld:ProductionOrder:OF-2026-884`)[cite: 1].
-* **`productionLot`**: Lote de produção em curso (`urn:ngsi-ld:ProductionLot:LOTE-03`)[cite: 1].
-* **`operation`**: Operação executada (`urn:ngsi-ld:Operation:OPR-COSTURA-CAVA`)[cite: 1].
+* **`workstation`**: Posto de trabalho associado (`urn:ngsi-ld:Workstation:POSTO-12`).
+* **`productionOrder`**: Ordem de fabrico ativa (`urn:ngsi-ld:ProductionOrder:OF-2026-884`).
+* **`productionLot`**: Lote de produção em curso (`urn:ngsi-ld:ProductionLot:LOTE-03`).
+* **`operation`**: Operação executada (`urn:ngsi-ld:Operation:OPR-COSTURA-CAVA`).
 
 ---
 
@@ -165,4 +165,4 @@ As relações ligam a `Digital Shadow` do operador a outras entidades do domíni
     "observedAt": "2026-12-03T17:15:12Z"
   }
 }
-```[cite: 1]
+```

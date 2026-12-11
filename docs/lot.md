@@ -144,3 +144,4 @@ As relações ligam a `Digital Shadow` do Lot a outras entidades do contexto pro
     }
   }
 }
+```
