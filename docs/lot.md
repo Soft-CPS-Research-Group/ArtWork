@@ -1,61 +1,63 @@
-# Entidade `ProductionLot` (Lot — Rascunho)
+# `ProductionLot` Entity — Digital Shadow (ITEA 4 ArtWork)
 
-> **Estado:** Primeiro rascunho para discussão e validação com a equipa/empresa.
+> **Status:** Initial draft for discussion and validation with the team/company.
 
-A entidade `ProductionLot` representa a **Digital Shadow** de um **Lot** (lote de produção) na indústria têxtil em formato **NGSI-LD**, permitindo acompanhar o estado do lote, o progresso quantitativo, os tempos associados e as ligações a ordens de fabrico, operações, postos e operadores.
+Documentation for the **NGSI-LD** `ProductionLot` entity, representing the **Digital Shadow** of a **Lot** (production lot of apparel items moving across the production chain) managed via the **Orion Context Broker** from the **FIWARE** framework within the **ITEA 4 ArtWork (22019)** project.
 
-## Identificação e Contexto
+## Identification and Context
 
-| Campo / Atributo | Tipo / Valor (Exemplo) | Descrição |
+| Field / Attribute | Role | Conceptual Description |
 | :--- | :--- | :--- |
-| `id` | `urn:ngsi-ld:ProductionLot:LOTE-03` | Identificador único URN da instância do Lot |
-| `type` | `ProductionLot` | Tipo da entidade de contexto |
-| `@context` | `["https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"]` | Contexto JSON-LD base NGSI-LD |
+| `id` | Identifier | Unique URN identifying a specific Lot instance |
+| `type` | Entity Type | Declares the entity as a production lot |
+| `@context` | JSON-LD Context | Defines the vocabulary and resolution rules used to interpret the NGSI-LD payload |
 
 ---
 
-## Propriedades (`Property`)
+## Properties (`Property`)
 
-### Estado do Lot
-
-* **`lotStatus`**: Estado atual do Lot (`"IN_PROGRESS"`), com `observedAt` e subpropriedade `statusReason` (`"ACTIVE_PRODUCTION"`).
-
-### Quantidades e Progresso
-
-* **`plannedQuantity`**: Quantidade planeada para o Lot (`200`, `unitCode`: `"H87"`), com `observedAt`.
-* **`completedQuantity`**: Quantidade concluída/produzida até ao momento (`48`, `unitCode`: `"H87"`), com `observedAt`.
-* **`defectiveQuantity`**: Quantidade não conforme / com defeito detetada (`1`, `unitCode`: `"H87"`), com `observedAt`.
-* **`lotProgress`**: Percentagem de conclusão do Lot (`24.0`, `unitCode`: `"P1"`), com `observedAt`.
-
-### Tempos e Desvio
-
-* **`lotElapsedTime`**: Tempo total decorrido no processamento do Lot (`3420.0`, `unitCode`: `"SEC"`), com `observedAt`.
-* **`lotTimeDeviation`**: Desvio de tempo acumulado face ao tempo previsto (`120.0`, `unitCode`: `"SEC"`), com `observedAt` e as subpropriedades:
-  * `expectedLotTime`: tempo previsto para o Lot (`3300.0`, `unitCode`: `"SEC"`)
-  * `deviationPercentage`: desvio percentual (`3.64`, `unitCode`: `"P1"`)
-
----
-
-## Relações (`Relationship`)
-
-As relações ligam a `Digital Shadow` do Lot a outras entidades do contexto produtivo (cada uma com `object` e `observedAt`):
-
-* **`productionOrder`**: Ordem de fabrico associada (`urn:ngsi-ld:ProductionOrder:OF-2026-884`).
-* **`currentOperation`**: Operação em curso no Lot (`urn:ngsi-ld:Operation:OPR-COSTURA-CAVA`).
-* **`activeWorkstations`**: Posto(s) de trabalho ativos associados ao Lot (`["urn:ngsi-ld:Workstation:POSTO-12"]`).
-* **`assignedOperators`**: Operador(es) associados ao Lot (`["urn:ngsi-ld:ApparelOperator:OP-042"]`).
+* **Lot Status (`lotStatus`)**
+  * Captures the current lifecycle state of the Lot along the production chain, timestamped with `observedAt`, along with an optional `statusReason` sub-property explaining the current state.
+  * Suggested possible states for the Lot:
+    * `PLANNED`: registered in the production plan, awaiting release to the shop floor.
+    * `RELEASED`: released for execution and queued at the initial workstation or operation.
+    * `IN_PROGRESS`: actively moving through production operations.
+    * `ON_HOLD`: temporarily stopped due to line balancing, material shortage, quality review, or scheduling hold.
+    * `COMPLETED`: all planned operations finished and ready for dispatch or next-stage handover.
+    * `CANCELLED`: terminated before completion.
+* **Quantities and Progress**
+  * `plannedQuantity`: total target number of pieces scheduled for the Lot (`unitCode` in pieces), timestamped with `observedAt`.
+  * `completedQuantity`: cumulative number of pieces completed so far (`unitCode` in pieces), timestamped with `observedAt`.
+  * `defectiveQuantity`: cumulative number of non-conforming or defective pieces identified within the Lot (`unitCode` in pieces), timestamped with `observedAt`.
+  * `lotProgress`: overall completion percentage of the Lot (`unitCode` in percentage), timestamped with `observedAt`.
+* **Times and Deviation**
+  * `lotElapsedTime`: total elapsed processing time accumulated by the Lot (`unitCode` in seconds), timestamped with `observedAt`.
+  * `lotTimeDeviation`: difference between elapsed processing time and expected time (`unitCode` in seconds), timestamped with `observedAt`, enriched with sub-properties:
+    * `expectedLotTime`: benchmark or planned processing duration for the Lot (`unitCode` in seconds).
+    * `deviationPercentage`: relative time variance expressed as a percentage (`unitCode` in percentage).
 
 ---
 
-## Pontos em Aberto para Discussão
+## Relationships (`Relationship`)
 
-* **Nomenclatura e tipo:** Confirmar se o tipo deve ser `ApparelLot` ou `ProductionLot` e alinhar os nomes de atributos com eventuais modelos existentes na empresa.
-* **Granularidade:** Decidir se as métricas de tempo e quantidade devem ser agregadas apenas ao nível do Lot ou também detalhadas por operação/posto dentro do próprio Lot.
-* **Rastreabilidade:** Verificar se o Lot deve incluir atributos adicionais como referência de artigo/modelo, cor/tamanho ou identificador de *bundle*/pacote.
+Relationships link the `ProductionLot` Digital Shadow to related entities in the production environment, each with an `object` reference (or list of references) and an `observedAt` timestamp:
+
+* `productionOrder`: links the Lot to its parent production order.
+* `currentOperation`: links the Lot to the operation currently being executed.
+* `activeWorkstations`: links the Lot to the workstation(s) where it is currently being processed.
+* `assignedOperators`: links the Lot to the operator(s) currently assigned to or working on it.
 
 ---
 
-## Exemplo JSON (NGSI-LD)
+## Open Points for Discussion
+
+* **Naming and type:** Confirm whether `ProductionLot` or `ApparelLot` is preferred to align with `ApparelOperator` and existing company data models.
+* **Granularity:** Decide whether time and quantity metrics should be maintained strictly as Lot-level aggregates or broken down per operation/workstation within the entity.
+* **Traceability:** Determine whether additional domain attributes (such as garment style/article reference, colour/size breakdown, or bundle identifiers) should be included.
+
+---
+
+## JSON Example (NGSI-LD)
 
 ```json
 {

@@ -1,63 +1,51 @@
-# Entidade `ApparelOperator` (Operador)
+# `ApparelOperator` Entity — Digital Shadow (ITEA 4 ArtWork)
 
-A entidade `ApparelOperator` representa a **Digital Shadow** de um operador na linha de produção têxtil em formato **NGSI-LD**, agregando o estado operacional atual, contexto produtivo (posto, ordem de fabrico, lote e operação), indicadores de ritmo/tempo e métricas ergonómicas.
+Documentation for the **NGSI-LD** `ApparelOperator` entity, representing the **Digital Shadow** of an operator (with a primary focus on sewing and extensible to other apparel operations such as pressing or packing) managed via the **Orion Context Broker** from the **FIWARE** framework within the **ITEA 4 ArtWork (22019)** project.
 
-## Identificação e Contexto
+## Identification and Context
 
-| Campo / Atributo | Tipo / Valor | Descrição |
+| Field / Attribute | Role | Conceptual Description |
 | :--- | :--- | :--- |
-| `id` | `urn:ngsi-ld:ApparelOperator:OP-042` | Identificador único URN da instância do operador |
-| `type` | `ApparelOperator` | Tipo da entidade de contexto |
-| `@context` | `["https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"]` | Contexto JSON-LD base NGSI-LD |
+| `id` | Identifier | Unique URN identifying a specific operator instance |
+| `type` | Entity Type | Declares the entity as an apparel operator |
+| `@context` | JSON-LD Context | Defines the vocabulary and resolution rules used to interpret the NGSI-LD payload |
 
 ---
 
-## Propriedades (`Property`)
+## Properties (`Property`)
 
-### Estado e Ação Atual
-
-* **`operationalState`**: Estado atual do operador (`"WORKING"`), acompanhado pelo `observedAt` e pela subpropriedade `stateReason` (`"ACTIVE_CYCLE"`).
-* **`currentAction`**: Objeto com a ação em curso no ciclo de trabalho, contendo:
-  * `code`: código da ação (`"POSICIONAR_PECA"`)
-  * `name`: descrição legível (`"Posicionamento da manga na cava"`)
-  * `sequenceNumber`: ordem da ação na sequência (`2`)
-  * `observedAt`: instante de observação da ação
-
-### Produção, Tempos e Desempenho
-
-* **`operatedPiecesCount`**: Quantidade de peças trabalhadas (`48`, `unitCode`: `"H87"`), com `observedAt` e a relação `lotId` (`urn:ngsi-ld:ProductionLot:LOTE-03`).
-* **`lotOperationElapsedTime`**: Tempo decorrido na operação do lote (`960.5`, `unitCode`: `"SEC"`), com `observedAt` e `lotId` (`urn:ngsi-ld:ProductionLot:LOTE-03`).
-* **`operationTimeDeviation`**: Desvio de tempo face ao esperado (`48.5`, `unitCode`: `"SEC"`), com `observedAt` e as subpropriedades:
-  * `expectedOperationTime`: tempo esperado (`912.0`, `unitCode`: `"SEC"`)
-  * `deviationPercentage`: desvio percentual (`5.32`, `unitCode`: `"P1"`)
-* **`bestOperationCycleTime`**: Melhor tempo de ciclo registado para a operação (`18.4`, `unitCode`: `"SEC"`), com `observedAt` e `operationId` (`urn:ngsi-ld:Operation:OPR-COSTURA-CAVA`).
-
-### Ergonomia
-
-* **`ergonomicsMetrics`**: Indicadores ergonómicos recolhidos para o operador (`observedAt`), estruturados no objeto `value`:
-  * `source`: origem da medição (`"computer_vision"`)
-  * `riskLevel`: nível de risco ergonómico (`"medium"`)
-  * `rulaScore`: pontuação RULA (`4`)
-  * `neckAngleDeg`: ângulo do pescoço em graus (`22.5`)
-  * `trunkAngleDeg`: ângulo do tronco em graus (`16.0`)
-  * `leftShoulderAngleDeg`: ângulo do ombro esquerdo em graus (`38.0`)
-  * `rightShoulderAngleDeg`: ângulo do ombro direito em graus (`31.0`)
-  * `repetitiveMotionIndex`: índice de movimento repetitivo (`0.74`)
+* **Operational State (`operationalState`)**
+  * Captures whether the operator is actively performing work or paused, timestamped with `observedAt`.
+  * Suggested possible states for the operator:
+    * `WORKING`: actively executing tasks on the shop floor.
+    * `IDLE`: present and available, but not currently executing an active task.
+    * `PAUSED`: temporarily stopped for a scheduled break, rest, or short interruption.
+    * `WAITING`: unable to proceed due to upstream/downstream dependencies (such as waiting for a Lot, materials, or machine availability).
+    * `OFF_SHIFT`: shift ended, away from the station, or not actively reporting status.
+* **Current Action (`currentAction`)**
+  * Describes the step currently being executed within the operator's work cycle (`name` and `sequenceNumber`), timestamped with `observedAt`.
+* **Lot Production (`lotOperatedPiecesCount`)**
+  * Tracks the cumulative number of pieces handled by the operator for a specific Lot (`observedAt`), linked to that Lot via `lotId`.
+* **Ergonomics Metrics (`ergonomicsMetrics`)**
+  * Captures postural and biomechanical evaluation data for the operator (`observedAt`), structured into:
+    * `inputs`: raw posture and joint/segment angles or deviation indicators (`upper_arm_angle`, `lower_arm_angle`, `wrist_elevation_angle`, `wrist_deviation`, `neck_angle`, `trunk_angle`).
+    * `steps`: intermediate scoring breakdown across body segments and assessment steps (`upper_arm`, `lower_arm`, `wrist_angle`, `wrist_twist`, `step6`, `step7`, `neck`, `trunk`, `legs`, `step14`), recording inputs, base scores, evaluation rules, modifiers, and resulting scores where applicable.
+    * `finalScore`: overall aggregated ergonomics score derived from the assessment.
 
 ---
 
-## Relações (`Relationship`)
+## Relationships (`Relationship`)
 
-As relações ligam a `Digital Shadow` do operador a outras entidades do domínio produtivo (cada uma com o respetivo `object` URN e `observedAt`):
+Relationships connect the `ApparelOperator` Digital Shadow to related entities in the production environment, each with an `object` reference and an `observedAt` timestamp:
 
-* **`workstation`**: Posto de trabalho associado (`urn:ngsi-ld:Workstation:POSTO-12`).
-* **`productionOrder`**: Ordem de fabrico ativa (`urn:ngsi-ld:ProductionOrder:OF-2026-884`).
-* **`productionLot`**: Lote de produção em curso (`urn:ngsi-ld:ProductionLot:LOTE-03`).
-* **`operation`**: Operação executada (`urn:ngsi-ld:Operation:OPR-COSTURA-CAVA`).
+* `workstation`: links the operator to the assigned workstation.
+* `productionOrder`: links the operator to the active production order.
+* `productionLot`: links the operator to the Lot currently being processed.
+* `operation`: links the operator to the operation being performed.
 
 ---
 
-## Exemplo JSON (NGSI-LD)
+## JSON Example (NGSI-LD)
 
 ```json
 {
@@ -69,11 +57,7 @@ As relações ligam a `Digital Shadow` do operador a outras entidades do domíni
   "operationalState": {
     "type": "Property",
     "value": "WORKING",
-    "observedAt": "2026-12-03T16:59:10Z",
-    "stateReason": {
-      "type": "Property",
-      "value": "ACTIVE_CYCLE"
-    }
+    "observedAt": "2026-12-03T16:59:10Z"
   },
   "workstation": {
     "type": "Relationship",
@@ -98,69 +82,100 @@ As relações ligam a `Digital Shadow` do operador a outras entidades do domíni
   "currentAction": {
     "type": "Property",
     "value": {
-      "code": "POSICIONAR_PECA",
       "name": "Posicionamento da manga na cava",
       "sequenceNumber": 2
     },
     "observedAt": "2026-12-03T17:15:10Z"
   },
-  "operatedPiecesCount": {
+  "lotOperatedPiecesCount": {
     "type": "Property",
     "value": 48,
-    "unitCode": "H87",
     "observedAt": "2026-12-03T17:15:10Z",
     "lotId": {
       "type": "Relationship",
       "object": "urn:ngsi-ld:ProductionLot:LOTE-03"
-    }
-  },
-  "lotOperationElapsedTime": {
-    "type": "Property",
-    "value": 960.5,
-    "unitCode": "SEC",
-    "observedAt": "2026-12-03T17:15:10Z",
-    "lotId": {
-      "type": "Relationship",
-      "object": "urn:ngsi-ld:ProductionLot:LOTE-03"
-    }
-  },
-  "operationTimeDeviation": {
-    "type": "Property",
-    "value": 48.5,
-    "unitCode": "SEC",
-    "observedAt": "2026-12-03T17:15:10Z",
-    "expectedOperationTime": {
-      "type": "Property",
-      "value": 912.0,
-      "unitCode": "SEC"
-    },
-    "deviationPercentage": {
-      "type": "Property",
-      "value": 5.32,
-      "unitCode": "P1"
-    }
-  },
-  "bestOperationCycleTime": {
-    "type": "Property",
-    "value": 18.4,
-    "unitCode": "SEC",
-    "observedAt": "2026-12-03T17:14:52Z",
-    "operationId": {
-      "type": "Relationship",
-      "object": "urn:ngsi-ld:Operation:OPR-COSTURA-CAVA"
     }
   },
   "ergonomicsMetrics": {
     "type": "Property",
     "value": {
-      "source": "computer_vision",
-      "riskLevel": "medium",
-      "rulaScore": 4,
-      "neckAngleDeg": 22.5,
-      "trunkAngleDeg": 16.0,
-      "leftShoulderAngleDeg": 38.0,
-      "rightShoulderAngleDeg": 31.0,
-      "repetitiveMotionIndex": 0.74
+      "inputs": {
+        "upper_arm_angle": 153.05633543443207,
+        "lower_arm_angle": 107.08356051916569,
+        "wrist_elevation_angle": 33.41130880967117,
+        "wrist_deviation": true,
+        "neck_angle": 9.851139986572974,
+        "trunk_angle": 0
+      },
+      "steps": {
+        "upper_arm": {
+          "input": 153.05633543443207,
+          "base_score": 4,
+          "rule": ">= 90",
+          "modifiers": {
+            "shoulder_raised": 0,
+            "abducted": 0,
+            "supported": -1
+          },
+          "final_score": 3
+        },
+        "lower_arm": {
+          "input": 107.08356051916569,
+          "base_score": 2,
+          "rule": "0-60 or > 100",
+          "modifiers": {
+            "arms_across_midline_or_outside_body": 1
+          },
+          "final_score": 3
+        },
+        "wrist_angle": {
+          "input": 33.41130880967117,
+          "base_score": 3,
+          "rule": ">= 15",
+          "modifiers": {
+            "wrist_deviation": 1
+          },
+          "final_score": 4
+        },
+        "wrist_twist": {
+          "input": false,
+          "base_score": 2,
+          "rule": "neutral => 1, non-neutral => 2",
+          "modifiers": {},
+          "final_score": 2
+        },
+        "step6": 0,
+        "step7": 0,
+        "neck": {
+          "input": 9.851139986572974,
+          "base_score": 1,
+          "rule": "< 10",
+          "modifiers": {
+            "twist": 0,
+            "side_bend": 0
+          },
+          "final_score": 1
+        },
+        "trunk": {
+          "input": 0,
+          "base_score": 1,
+          "rule": "< 5",
+          "modifiers": {
+            "twist": 0,
+            "side_bend": 0
+          },
+          "final_score": 1
+        },
+        "legs": {
+          "input": true,
+          "base_score": 1,
+          "rule": "balanced/supported => 1, otherwise 2",
+          "modifiers": {},
+          "final_score": 1
+        },
+        "step14": 0
+      },
+      "finalScore": 4
     },
     "observedAt": "2026-12-03T17:15:12Z"
   }
