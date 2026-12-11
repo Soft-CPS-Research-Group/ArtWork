@@ -7,11 +7,7 @@
   "lotStatus": {
     "type": "Property",
     "value": "IN_PROGRESS",
-    "observedAt": "2026-12-03T16:59:10Z",
-    "statusReason": {
-      "type": "Property",
-      "value": "ACTIVE_PRODUCTION"
-    }
+    "observedAt": "2026-12-03T16:59:10Z"
   },
   "productionOrder": {
     "type": "Relationship",
@@ -51,7 +47,7 @@
   },
   "defectiveQuantity": {
     "type": "Property",
-    "value": 1,
+    "value": 0,
     "unitCode": "H87",
     "observedAt": "2026-12-03T17:15:10Z"
   },
