@@ -1,50 +1,47 @@
-version: '3.8'
-
 services:
-  # 1. MongoDB para o Orion Context Broker (COM PERSISTÊNCIA)
+  # 1. MongoDB para o Orion-LD Context Broker (COM PERSISTÊNCIA)
   mongo-db:
-    image: mongo:4.4
+    image: mongo:7.0           # <--- A versão 8.0 é incompatível com o kernel Linux usado
     container_name: fiware-mongo
     hostname: mongo-db
     restart: always
     ports:
       - "27017:27017"
-    command: --nojournal
     volumes:
       - mongo_data:/data/db    # <--- Caminho interno padrão do MongoDB
     networks:
       - fiware-net
 
-  # 2. Orion Context Broker
-  orion:
-    image: fiware/orion:3.9.0
-    container_name: fiware-orion
-    hostname: orion
+  # 2. Orion-LD Context Broker (API NGSI-LD)
+  orion-ld:
+    image: fiware/orion-ld
+    container_name: fiware-orion-ld
+    hostname: orion-ld
     depends_on:
       - mongo-db
     restart: always
     ports:
       - "1026:1026"
-    command: -dbhost mongo-db -logLevel DEBUG
+    command: -dbhost mongo-db -mongocOnly -logLevel DEBUG
     networks:
       - fiware-net
 
   # 3. Base de Dados Relacional (PostgreSQL)
   #relational-db:
-  #  image: postgres:15-alpine
+  #  image: postgres:19-alpine
   #  container_name: textile-postgres
   #  hostname: relational-db
   #  restart: always
   #  environment:
   #    POSTGRES_USER: fiware_user
   #    POSTGRES_PASSWORD: secret_password
- #     POSTGRES_DB: textile_context
- #   ports:
- #     - "5432:5432"
- #   volumes:
- #     - pgdata:/var/lib/postgresql/data
- #   networks:
- #     - fiware-net
+  #    POSTGRES_DB: textile_context
+  #  ports:
+  #    - "5432:5432"
+  #  volumes:
+  #    - pgdata:/var/lib/postgresql/data
+  #  networks:
+  #    - fiware-net
 
   # 4. Middleware Personalizado (opcional)
   #persistency-bridge:
@@ -52,10 +49,10 @@ services:
   #  container_name: textile-bridge
   #  hostname: persistency-bridge
   #  depends_on:
-  #    - orion
+  #    - orion-ld
   #    - relational-db
   #  environment:
-  #    - ORION_URL=http://orion:1026
+  #    - ORION_URL=http://orion-ld:1026
   #    - DB_HOST=relational-db
   #    - DB_USER=fiware_user
   #    - DB_PASSWORD=secret_password
@@ -68,5 +65,5 @@ networks:
     driver: bridge
 
 volumes:
-#    pgdata:
-    mongo_data:
+  # pgdata:
+  mongo_data:
