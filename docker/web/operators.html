@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operators in Context — Orion-LD</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 980px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.4;
+    }
+    .topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      margin: 0;
+    }
+    .subtitulo {
+      color: #555;
+      margin: 0.25rem 0 0;
+      font-size: 0.95rem;
+    }
+    .acoes {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    button, a.botao {
+      padding: 0.5rem 0.85rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid #333;
+      background: #fff;
+      color: #111;
+      border-radius: 4px;
+    }
+    button:hover, a.botao:hover {
+      background: #f2f2f2;
+    }
+    #estado {
+      margin: 0.75rem 0 1rem;
+      font-size: 0.9rem;
+      color: #444;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f5f5f5;
+      font-weight: 600;
+    }
+    tbody tr:nth-child(even) {
+      background: #fafafa;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+    }
+    a.entidade-link {
+      color: #0b57d0;
+      text-decoration: underline;
+    }
+    a.entidade-link:hover {
+      text-decoration: none;
+    }
+    .vazio {
+      text-align: center;
+      color: #666;
+      padding: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <div>
+      <h1>Operators in Context</h1>
+      <p class="subtitulo">Querying <code>ApparelOperator</code> entities via <code>/ngsi-ld/v1/entities</code>.</p>
+    </div>
+    <div class="acoes">
+      <a class="botao" href="/index.html">← Index</a>
+      <button id="btn-atualizar" type="button">Refresh</button>
+      <a class="botao" href="/new_operator.html">+ New Operator</a>
+    </div>
+  </div>
+
+  <div id="estado">Loading...</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID / Code</th>
+        <th>State</th>
+        <th>Production Order Lot</th>
+        <th>Operation</th>
+        <th>Lot Pieces</th>
+        <th>RULA Score</th>
+        <th>Observed at</th>
+      </tr>
+    </thead>
+    <tbody id="corpo-tabela">
+      <tr><td colspan="7" class="vazio">Awaiting data...</td></tr>
+    </tbody>
+  </table>
+
+  <script>
+    const QUERY_URL = "/ngsi-ld/v1/entities?type=ApparelOperator";
+    const ENTITY_BASE_URL = "/ngsi-ld/v1/entities";
+
+    function valorProp(attr, fallback = "—") {
+      if (!attr || attr.value === undefined || attr.value === null) return fallback;
+      return String(attr.value);
+    }
+
+    function sufixoUrn(urn) {
+      if (!urn || urn === "—") return urn;
+      const partes = String(urn).split(":");
+      return partes.length > 1 ? partes[partes.length - 1] : String(urn);
+    }
+
+    function formatarData(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("en-GB");
+    }
+
+    function criarCelula(texto, titulo = "", classe = "") {
+      const td = document.createElement("td");
+      td.textContent = texto;
+      if (titulo) td.title = titulo;
+      if (classe) td.className = classe;
+      return td;
+    }
+
+    function criarCelulaLinkEntidade(urn, href = null) {
+      const td = document.createElement("td");
+      if (!urn || urn === "—") {
+        td.textContent = "—";
+        return td;
+      }
+
+      const a = document.createElement("a");
+      const abreDetalheInterno = Boolean(href);
+      a.href = href || `${ENTITY_BASE_URL}/${encodeURIComponent(urn)}`;
+      a.textContent = sufixoUrn(urn);
+      a.title = urn;
+      a.className = "mono entidade-link";
+      if (!abreDetalheInterno) {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+
+      td.appendChild(a);
+      return td;
+    }
+
+    async function carregarOperadores() {
+      const estadoEl = document.getElementById("estado");
+      const tbody = document.getElementById("corpo-tabela");
+      estadoEl.textContent = "Querying Orion-LD...";
+
+      try {
+        const res = await fetch(QUERY_URL, {
+          headers: {
+            "Accept": "application/ld+json, application/json"
+          }
+        });
+
+        if (!res.ok) {
+          const detalhe = await res.text();
+          throw new Error(`HTTP ${res.status} ${res.statusText} — ${detalhe}`);
+        }
+
+        const entidades = await res.json();
+        tbody.innerHTML = "";
+
+        if (!Array.isArray(entidades) || entidades.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="vazio">No operators found in context.</td></tr>';
+          estadoEl.textContent = "0 operators found.";
+          return;
+        }
+
+        for (const op of entidades) {
+          const tr = document.createElement("tr");
+
+          const estadoAttr = op.operationalState || {};
+          const poLotAttr = op.productionOrderLot;
+          const oprAttr = op.operation;
+          const oprValor = oprAttr?.value ?? (oprAttr?.object ? sufixoUrn(oprAttr.object) : "—");
+          const pecasAttr = op.lotOperatedPiecesCount;
+          const rulaScore = op.ergonomicsMetrics?.value?.finalScore;
+          const observado =
+            op.ergonomicsMetrics?.observedAt ||
+            estadoAttr.observedAt ||
+            pecasAttr?.observedAt ||
+            "";
+
+          const linkOperador = op.id ? `/operator_detail.html?id=${encodeURIComponent(op.id)}` : null;
+
+          tr.appendChild(criarCelulaLinkEntidade(op.id, linkOperador));
+          tr.appendChild(criarCelula(valorProp(estadoAttr), "", "mono"));
+          tr.appendChild(criarCelula(valorProp(poLotAttr), "", "mono"));
+          tr.appendChild(criarCelula(String(oprValor), oprAttr?.object || "", "mono"));
+          tr.appendChild(criarCelula(valorProp(pecasAttr, "0"), "", "mono"));
+          tr.appendChild(criarCelula(rulaScore !== undefined && rulaScore !== null ? String(rulaScore) : "—", "", "mono"));
+          tr.appendChild(criarCelula(formatarData(observado)));
+
+          tbody.appendChild(tr);
+        }
+
+        estadoEl.textContent = `${entidades.length} operator(s) found.`;
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="7" class="vazio">Error loading operators.</td></tr>';
+        estadoEl.textContent = `Query failed: ${err.message}`;
+      }
+    }
+
+    document.getElementById("btn-atualizar").addEventListener("click", carregarOperadores);
+    carregarOperadores();
+  </script>
+</body>
+</html>

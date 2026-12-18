@@ -1,8 +1,8 @@
-# `ProductionLot` Entity — Digital Shadow (ITEA 4 ArtWork)
+# `ProductionOrderLot` Entity — Digital Shadow (ITEA 4 ArtWork)
 
-> **Status:** Initial draft for discussion and validation with the team/company.
+> **Status:** Deprecated / Out of Scope — Following requirements analysis, the need to maintain a `ProductionOrderLot` entity in the context managed by the context broker has been dropped. This entity will not be included in the final product.
 
-Documentation for the **NGSI-LD** `ProductionLot` entity, representing the **Digital Shadow** of a **Lot** (production lot of apparel items moving across the production chain) managed via the **Orion Context Broker** from the **FIWARE** framework within the **ITEA 4 ArtWork (22019)** project.
+Documentation for the **NGSI-LD** `ProductionOrderLot` entity, representing the **Digital Shadow** of a **Lot** (production lot of apparel items moving across the production chain) managed via the **Orion Context Broker** from the **FIWARE** framework within the **ITEA 4 ArtWork (22019)** project.
 
 ## Identification and Context
 
@@ -40,7 +40,7 @@ Documentation for the **NGSI-LD** `ProductionLot` entity, representing the **Dig
 
 ## Relationships (`Relationship`)
 
-Relationships link the `ProductionLot` Digital Shadow to related entities in the production environment, each with an `object` reference (or list of references) and an `observedAt` timestamp:
+Relationships link the `ProductionOrderLot` Digital Shadow to related entities in the production environment, each with an `object` reference (or list of references) and an `observedAt` timestamp:
 
 * `productionOrder`: links the Lot to its parent production order.
 * `currentOperation`: links the Lot to the operation currently being executed.
@@ -49,9 +49,9 @@ Relationships link the `ProductionLot` Digital Shadow to related entities in the
 
 ---
 
-## Open Points for Discussion
+## Open Points for Discussion (Superseded)
 
-* **Naming and type:** Confirm whether `ProductionLot` or `ApparelLot` is preferred to align with `ApparelOperator` and existing company data models.
+* **Naming and type:** Confirm whether `ProductionOrderLot` or `ApparelLot` is preferred to align with `ApparelOperator` and existing company data models.
 * **Granularity:** Decide whether time and quantity metrics should be maintained strictly as Lot-level aggregates or broken down per operation/workstation within the entity.
 * **Traceability:** Determine whether additional domain attributes (such as garment style/article reference, colour/size breakdown, or bundle identifiers) should be included.
 
@@ -61,8 +61,8 @@ Relationships link the `ProductionLot` Digital Shadow to related entities in the
 
 ```json
 {
-  "id": "urn:ngsi-ld:ProductionLot:LOTE-03",
-  "type": "ProductionLot",
+  "id": "urn:ngsi-ld:ProductionOrderLot:PO270345.3",
+  "type": "ProductionOrderLot",
   "@context": [
     "[https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld](https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld)"
   ],

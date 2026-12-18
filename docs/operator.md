@@ -22,10 +22,14 @@ Documentation for the **NGSI-LD** `ApparelOperator` entity, representing the **D
     * `PAUSED`: temporarily stopped for a scheduled break, rest, or short interruption.
     * `WAITING`: unable to proceed due to upstream/downstream dependencies (such as waiting for a Lot, materials, or machine availability).
     * `OFF_SHIFT`: shift ended, away from the station, or not actively reporting status.
+* **Production Order Lot (`productionOrderLot`)**
+  * Identifies the production order / lot reference currently being worked on (e.g., `PO27035.1`), timestamped with `observedAt`.
+* **Operation (`operation`)**
+  * Identifies the operation code or name being performed (e.g., `OPR-COSTURA-CAVA`), timestamped with `observedAt`.
 * **Current Action (`currentAction`)**
   * Describes the step currently being executed within the operator's work cycle (`name` and `sequenceNumber`), timestamped with `observedAt`.
 * **Lot Production (`lotOperatedPiecesCount`)**
-  * Tracks the cumulative number of pieces handled by the operator for a specific Lot (`observedAt`), linked to that Lot via `lotId`.
+  * Tracks the cumulative number of pieces handled by the operator for the active lot (`value` and `unitCode`, such as `H87`), timestamped with `observedAt`.
 * **Ergonomics Metrics (`ergonomicsMetrics`)**
   * Captures postural and biomechanical evaluation data for the operator (`observedAt`), structured into:
     * `inputs`: raw posture and joint/segment angles or deviation indicators (`upper_arm_angle`, `lower_arm_angle`, `wrist_elevation_angle`, `wrist_deviation`, `neck_angle`, `trunk_angle`).
@@ -36,12 +40,7 @@ Documentation for the **NGSI-LD** `ApparelOperator` entity, representing the **D
 
 ## Relationships (`Relationship`)
 
-Relationships connect the `ApparelOperator` Digital Shadow to related entities in the production environment, each with an `object` reference and an `observedAt` timestamp:
-
-* `workstation`: links the operator to the assigned workstation.
-* `productionOrder`: links the operator to the active production order.
-* `productionLot`: links the operator to the Lot currently being processed.
-* `operation`: links the operator to the operation being performed.
+No top-level `Relationship` attributes are defined in the current `ApparelOperator` payload model (`productionOrderLot` and `operation` are modeled as `Property` values). If relationships to external entities (such as `workstation`, `productionOrder`, or `Lot`) are introduced in future revisions, each should include an `object` reference and an `observedAt` timestamp.
 
 ---
 
@@ -59,24 +58,14 @@ Relationships connect the `ApparelOperator` Digital Shadow to related entities i
     "value": "WORKING",
     "observedAt": "2026-12-03T16:59:10Z"
   },
-  "workstation": {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:Workstation:POSTO-12",
-    "observedAt": "2026-12-03T16:59:10Z"
-  },
-  "productionOrder": {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:ProductionOrder:OF-2026-884",
-    "observedAt": "2026-12-03T16:59:10Z"
-  },
-  "productionLot": {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:ProductionLot:LOTE-03",
+  "productionOrderLot": {
+    "type": "Property",
+    "value": "PO27035.1",
     "observedAt": "2026-12-03T16:59:10Z"
   },
   "operation": {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:Operation:OPR-COSTURA-CAVA",
+    "type": "Property",
+    "value": "OPR-COSTURA-CAVA",
     "observedAt": "2026-12-03T16:59:10Z"
   },
   "currentAction": {
@@ -90,11 +79,8 @@ Relationships connect the `ApparelOperator` Digital Shadow to related entities i
   "lotOperatedPiecesCount": {
     "type": "Property",
     "value": 48,
-    "observedAt": "2026-12-03T17:15:10Z",
-    "lotId": {
-      "type": "Relationship",
-      "object": "urn:ngsi-ld:ProductionLot:LOTE-03"
-    }
+    "unitCode": "H87",
+    "observedAt": "2026-12-03T17:15:10Z"
   },
   "ergonomicsMetrics": {
     "type": "Property",
@@ -179,5 +165,4 @@ Relationships connect the `ApparelOperator` Digital Shadow to related entities i
     },
     "observedAt": "2026-12-03T17:15:12Z"
   }
-}
 ```

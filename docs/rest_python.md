@@ -1,21 +1,25 @@
 # REST Updates for the `ApparelOperator` Entity in Python (NGSI-LD)
 
-This guide shows how to send REST requests from a **Python** programme (using `requests`) to **update** individual attributes of an `ApparelOperator` entity in the **FIWARE Orion Context Broker** via the **NGSI-LD** API within the **ITEA 4 ArtWork (22019)** project.
+This guide shows how to send REST requests from a **Python** programme (using `requests`) to **create**, **update** individual attributes, and **delete** an `ApparelOperator` entity in the **FIWARE Orion Context Broker** via the **NGSI-LD** API within the **ITEA 4 ArtWork (22019)** project.
 
-## Base Conventions and Helper Function
+## Base Conventions and Helper Functions
 
 * **Broker base URL:** `http://localhost:1026/ngsi-ld/v1` (adjust to match your environment and port)
 * **Entity ID (example):** `urn:ngsi-ld:ApparelOperator:OP-042`
+* **Endpoint for creating an entity:**
+  `POST /ngsi-ld/v1/entities`
 * **Endpoint for updating a specific attribute:**
   `PATCH /ngsi-ld/v1/entities/{entityId}/attrs/{attrId}`
+* **Endpoint for deleting an entity:**
+  `DELETE /ngsi-ld/v1/entities/{entityId}`
 * **Headers:**
-  * `Content-Type: application/json`
+  * `Content-Type: application/json` (or `application/ld+json` when `@context` is included in the request body)
   * `Link: <https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"`
-* **Expected response on success:** `204 No Content`.
-
+* **Expected responses on success:** `201 Created` on entity creation; `204 No Content` on attribute updates and entity deletion.
 
 ```python
 from datetime import datetime, timezone
+from urllib.parse import quote
 import requests
 
 BROKER_BASE_URL = "http://localhost:1026/ngsi-ld/v1"
@@ -30,29 +34,170 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def create_operator_entity(payload: dict) -> None:
+    url = f"{BROKER_BASE_URL}/entities"
+    headers = {
+        "Content-Type": "application/ld+json",
+    }
+    response = requests.post(url, headers=headers, json=payload, timeout=10)
+    response.raise_for_status()
+
+
 def update_operator_attr(attr_name: str, payload: dict, entity_id: str = ENTITY_ID) -> None:
-    url = f"{BROKER_BASE_URL}/entities/{entity_id}/attrs/{attr_name}"
+    encoded_entity_id = quote(entity_id, safe="")
+    encoded_attr_name = quote(attr_name, safe="")
+    url = f"{BROKER_BASE_URL}/entities/{encoded_entity_id}/attrs/{encoded_attr_name}"
     headers = {
         "Content-Type": "application/json",
         "Link": CORE_CONTEXT_LINK,
     }
     response = requests.patch(url, headers=headers, json=payload, timeout=10)
     response.raise_for_status()
+
+
+def delete_operator_entity(entity_id: str = ENTITY_ID) -> None:
+    encoded_entity_id = quote(entity_id, safe="")
+    url = f"{BROKER_BASE_URL}/entities/{encoded_entity_id}"
+    headers = {
+        "Link": CORE_CONTEXT_LINK,
+    }
+    response = requests.delete(url, headers=headers, timeout=10)
+    response.raise_for_status()
 ```
 
 ---
 
-## 1. UPDATE
+## 1. CREATE
 
-### 1.1 `operationalState`
+### 1.1 Create `ApparelOperator` entity (with all properties, even if empty)
 
-Updates the operator's current operational state (for example: `WORKING`, `IDLE`, `PAUSED`, `BLOCKED`, `OFF_SHIFT`).
+Creates a new `ApparelOperator` entity containing all documented properties (`operationalState`, `productionOrderLot`, `operation`, `currentAction`, `lotOperatedPiecesCount`, and `ergonomicsMetrics`), initialised with empty/placeholder values where data is not yet available.
+
+```python
+timestamp = utc_now_iso()
+
+entity_payload = {
+    "id": ENTITY_ID,
+    "type": "ApparelOperator",
+    "@context": [
+        "[https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld](https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld)"
+    ],
+    "operationalState": {
+        "type": "Property",
+        "value": "",
+        "observedAt": timestamp,
+    },
+    "productionOrderLot": {
+        "type": "Property",
+        "value": "",
+        "observedAt": timestamp,
+    },
+    "operation": {
+        "type": "Property",
+        "value": "",
+        "observedAt": timestamp,
+    },
+    "currentAction": {
+        "type": "Property",
+        "value": {
+            "name": "",
+            "sequenceNumber": None,
+        },
+        "observedAt": timestamp,
+    },
+    "lotOperatedPiecesCount": {
+        "type": "Property",
+        "value": None,
+        "unitCode": "H87",
+        "observedAt": timestamp,
+    },
+    "ergonomicsMetrics": {
+        "type": "Property",
+        "value": {
+            "inputs": {
+                "upper_arm_angle": None,
+                "lower_arm_angle": None,
+                "wrist_elevation_angle": None,
+                "wrist_deviation": None,
+                "neck_angle": None,
+                "trunk_angle": None,
+            },
+            "steps": {
+                "upper_arm": {
+                    "input": None,
+                    "base_score": None,
+                    "rule": "",
+                    "modifiers": {},
+                    "final_score": None,
+                },
+                "lower_arm": {
+                    "input": None,
+                    "base_score": None,
+                    "rule": "",
+                    "modifiers": {},
+                    "final_score": None,
+                },
+                "wrist_angle": {
+                    "input": None,
+                    "base_score": None,
+                    "rule": "",
+                    "modifiers": {},
+                    "final_score": None,
+                },
+                "wrist_twist": {
+                    "input": None,
+                    "base_score": None,
+                    "rule": "",
+                    "modifiers": {},
+                    "final_score": None,
+                },
+                "step6": None,
+                "step7": None,
+                "neck": {
+                    "input": None,
+                    "base_score": None,
+                    "rule": "",
+                    "modifiers": {},
+                    "final_score": None,
+                },
+                "trunk": {
+                    "input": None,
+                    "base_score": None,
+                    "rule": "",
+                    "modifiers": {},
+                    "final_score": None,
+                },
+                "legs": {
+                    "input": None,
+                    "base_score": None,
+                    "rule": "",
+                    "modifiers": {},
+                    "final_score": None,
+                },
+                "step14": None,
+            },
+            "finalScore": None,
+        },
+        "observedAt": timestamp,
+    },
+}
+
+create_operator_entity(entity_payload)
+```
+
+---
+
+## 2. UPDATE
+
+### 2.1 `operationalState`
+
+Updates the operator's current operational state (for example: `WORKING`, `IDLE`, `PAUSED`, `WAITING`, `OFF_SHIFT`).
 
 ```python
 payload = {
     "type": "Property",
     "value": "WORKING",
-    "observedAt": utc_now_iso()
+    "observedAt": utc_now_iso(),
 }
 
 update_operator_attr("operationalState", payload)
@@ -60,62 +205,30 @@ update_operator_attr("operationalState", payload)
 
 ---
 
-### 1.2 `workstation`
+### 2.2 `productionOrderLot`
 
-Updates the `Relationship` linking the operator to the workstation where they are located.
+Updates the `Property` identifying the production order / lot reference currently being worked on.
 
 ```python
 payload = {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:Workstation:POSTO-12",
+    "type": "Property",
+    "value": "PO27035.1",
     "observedAt": utc_now_iso(),
 }
 
-update_operator_attr("workstation", payload)
+update_operator_attr("productionOrderLot", payload)
 ```
 
 ---
 
-### 1.3 `productionOrder`
+### 2.3 `operation`
 
-Updates the `Relationship` linking the operator to the active production order.
-
-```python
-payload = {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:ProductionOrder:OF-2026-884",
-    "observedAt": utc_now_iso(),
-}
-
-update_operator_attr("productionOrder", payload)
-```
-
----
-
-### 1.4 `productionLot`
-
-Updates the `Relationship` linking the operator to the Lot currently being processed.
+Updates the `Property` identifying the operation code or name being performed (for example: `OPR-COSTURA-CAVA`).
 
 ```python
 payload = {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:ProductionLot:LOTE-03",
-    "observedAt": utc_now_iso(),
-}
-
-update_operator_attr("productionLot", payload)
-```
-
----
-
-### 1.5 `operation`
-
-Updates the `Relationship` linking the operator to the operation being performed (for example, sewing, pressing, or packing).
-
-```python
-payload = {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:Operation:OPR-COSTURA-CAVA",
+    "type": "Property",
+    "value": "OPR-COSTURA-CAVA",
     "observedAt": utc_now_iso(),
 }
 
@@ -124,7 +237,7 @@ update_operator_attr("operation", payload)
 
 ---
 
-### 1.6 `currentAction`
+### 2.4 `currentAction`
 
 Updates the action currently in progress within the work cycle (`name` and `sequenceNumber`).
 
@@ -143,19 +256,16 @@ update_operator_attr("currentAction", payload)
 
 ---
 
-### 1.7 `lotOperatedPiecesCount`
+### 2.5 `lotOperatedPiecesCount`
 
-Updates the number of pieces worked by the operator on the current Lot, retaining the `lotId` relationship.
+Updates the cumulative number of pieces handled by the operator for the active lot (`value` and `unitCode`).
 
 ```python
 payload = {
     "type": "Property",
     "value": 49,
+    "unitCode": "H87",
     "observedAt": utc_now_iso(),
-    "lotId": {
-        "type": "Relationship",
-        "object": "urn:ngsi-ld:ProductionLot:LOTE-03",
-    },
 }
 
 update_operator_attr("lotOperatedPiecesCount", payload)
@@ -163,7 +273,7 @@ update_operator_attr("lotOperatedPiecesCount", payload)
 
 ---
 
-### 1.8 `ergonomicsMetrics`
+### 2.6 `ergonomicsMetrics`
 
 Updates the operator's ergonomics assessment data (`inputs`, `steps`, and `finalScore`).
 
@@ -253,4 +363,14 @@ payload = {
 }
 
 update_operator_attr("ergonomicsMetrics", payload)
+```
+
+---
+
+## 3. DELETE
+
+Deletes an existing `ApparelOperator` entity from the Orion Context Broker (`DELETE /ngsi-ld/v1/entities/{entityId}`). Expected response on success: `204 No Content`.
+
+```python
+delete_operator_entity()
 ```

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Operator — Orion-LD</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 560px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.4;
+      color: #111;
+    }
+    .topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+    h1 {
+      margin: 0;
+    }
+    a.botao {
+      padding: 0.45rem 0.8rem;
+      font-size: 0.9rem;
+      text-decoration: none;
+      border: 1px solid #333;
+      background: #fff;
+      color: #111;
+      border-radius: 4px;
+    }
+    a.botao:hover {
+      background: #f2f2f2;
+    }
+    .subtitulo {
+      color: #555;
+      margin-top: 0.25rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+    }
+    label {
+      display: block;
+      margin-top: 0.75rem;
+      font-weight: 600;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 0.55rem;
+      margin-top: 0.25rem;
+      box-sizing: border-box;
+      font-size: 0.95rem;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+    }
+    button {
+      margin-top: 1.25rem;
+      cursor: pointer;
+      font-weight: 600;
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+    button:hover {
+      background: #2b2b2b;
+    }
+    pre {
+      background: #f4f4f4;
+      border: 1px solid #ddd;
+      padding: 0.85rem;
+      margin-top: 1.25rem;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <h1>New Operator</h1>
+    <a class="botao" href="/index.html">← Index</a>
+  </div>
+  <p class="subtitulo">Register an <code>ApparelOperator</code> entity in Orion-LD.</p>
+
+  <form id="form-operador">
+    <label for="codigo">Operator code
+      <input id="codigo" name="codigo" class="mono" placeholder="e.g. OP-042" required />
+    </label>
+
+    <label for="operationalState">Initial operational state
+      <select id="operationalState" name="operationalState">
+        <option value="WORKING">WORKING</option>
+        <option value="IDLE">IDLE</option>
+        <option value="PAUSED">PAUSED</option>
+        <option value="WAITING">WAITING</option>
+        <option value="OFF_SHIFT">OFF_SHIFT</option>
+      </select>
+    </label>
+
+    <label for="productionOrderLot">Production order lot
+      <input id="productionOrderLot" name="productionOrderLot" class="mono" value="PO27035.1" required />
+    </label>
+
+    <label for="operation">Operation
+      <input id="operation" name="operation" class="mono" value="OPR-COSTURA-CAVA" required />
+    </label>
+
+    <label for="actionName">Current action name
+      <input id="actionName" name="actionName" value="Posicionamento da manga na cava" required />
+    </label>
+
+    <label for="actionSequence">Current action sequence number
+      <input id="actionSequence" name="actionSequence" type="number" min="1" step="1" value="2" required />
+    </label>
+
+    <label for="lotOperatedPiecesCount">Lot operated pieces count
+      <input id="lotOperatedPiecesCount" name="lotOperatedPiecesCount" type="number" min="0" step="1" value="0" required />
+    </label>
+
+    <label for="rulaFinalScore">RULA final score (optional)
+      <input id="rulaFinalScore" name="rulaFinalScore" type="number" min="1" max="7" step="1" placeholder="e.g. 4" />
+    </label>
+
+    <button type="submit">Create Operator</button>
+  </form>
+
+  <pre id="resultado">Ready to submit.</pre>
+
+  <script>
+    const ENTITIES_URL = "/ngsi-ld/v1/entities";
+    const CORE_CONTEXT = "https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld";
+
+    document.getElementById("form-operador").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const formData = new FormData(event.target);
+      const now = new Date().toISOString();
+      const codigo = String(formData.get("codigo") || "").trim();
+      const seqRaw = Number(formData.get("actionSequence"));
+      const piecesRaw = Number(formData.get("lotOperatedPiecesCount"));
+      const rulaRaw = String(formData.get("rulaFinalScore") || "").trim();
+
+      const entidade = {
+        id: `urn:ngsi-ld:ApparelOperator:${codigo}`,
+        type: "ApparelOperator",
+        "@context": [CORE_CONTEXT],
+        operationalState: {
+          type: "Property",
+          value: String(formData.get("operationalState") || "WORKING"),
+          observedAt: now
+        },
+        productionOrderLot: {
+          type: "Property",
+          value: String(formData.get("productionOrderLot") || "").trim(),
+          observedAt: now
+        },
+        operation: {
+          type: "Property",
+          value: String(formData.get("operation") || "").trim(),
+          observedAt: now
+        },
+        currentAction: {
+          type: "Property",
+          value: {
+            name: String(formData.get("actionName") || "").trim(),
+            sequenceNumber: Number.isFinite(seqRaw) ? seqRaw : 1
+          },
+          observedAt: now
+        },
+        lotOperatedPiecesCount: {
+          type: "Property",
+          value: Number.isFinite(piecesRaw) ? piecesRaw : 0,
+          unitCode: "H87",
+          observedAt: now
+        }
+      };
+
+      if (rulaRaw !== "") {
+        const finalScore = Number(rulaRaw);
+        if (Number.isFinite(finalScore)) {
+          entidade.ergonomicsMetrics = {
+            type: "Property",
+            value: {
+              finalScore
+            },
+            observedAt: now
+          };
+        }
+      }
+
+      const resultadoEl = document.getElementById("resultado");
+      resultadoEl.textContent = "Sending request...";
+
+      try {
+        const resposta = await fetch(ENTITIES_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/ld+json"
+          },
+          body: JSON.stringify(entidade)
+        });
+
+        const corpo = await resposta.text();
+        resultadoEl.textContent =
+          `HTTP Status: ${resposta.status} ${resposta.statusText}\n\n` +
+          (corpo || "Entity created successfully.");
+      } catch (erro) {
+        resultadoEl.textContent = `Network or client error:\n${erro.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -7,31 +7,16 @@
   "operationalState": {
     "type": "Property",
     "value": "WORKING",
-    "observedAt": "2026-12-03T16:59:10Z",
-    "stateReason": {
-      "type": "Property",
-      "value": "ACTIVE_CYCLE"
-    }
-  },
-  "workstation": {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:Workstation:POSTO-12",
     "observedAt": "2026-12-03T16:59:10Z"
   },
-  "productionOrder": {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:ProductionOrder:OF-2026-884",
-    "observedAt": "2026-12-03T16:59:10Z"
-  },
-  "productionLot": {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:ProductionLot:LOTE-03",
-
+  "productionOrderLot": {
+    "type": "Property",
+    "value": "PO27035.1",
     "observedAt": "2026-12-03T16:59:10Z"
   },
   "operation": {
-    "type": "Relationship",
-    "object": "urn:ngsi-ld:Operation:OPR-COSTURA-CAVA",
+    "type": "Property",
+    "value": "OPR-COSTURA-CAVA",
     "observedAt": "2026-12-03T16:59:10Z"
   },
   "currentAction": {
@@ -46,11 +31,7 @@
     "type": "Property",
     "value": 48,
     "unitCode": "H87",
-    "observedAt": "2026-12-03T17:15:10Z",
-    "lotId": {
-      "type": "Relationship",
-      "object": "urn:ngsi-ld:ProductionLot:LOTE-03"
-    }
+    "observedAt": "2026-12-03T17:15:10Z"
   },
   "ergonomicsMetrics": {
     "type": "Property",

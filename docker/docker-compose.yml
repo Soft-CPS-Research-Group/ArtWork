@@ -26,7 +26,23 @@ services:
     networks:
       - fiware-net
 
-  # 3. Base de Dados Relacional (PostgreSQL)
+  # 3. Interface Web / Reverse Proxy para a página de gestão
+  web-ui:
+    image: nginx:alpine
+    container_name: artwork-web-ui
+    hostname: web-ui
+    depends_on:
+      - orion-ld
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - fiware-net
+
+  # 4. Base de Dados Relacional (PostgreSQL)
   #relational-db:
   #  image: postgres:19-alpine
   #  container_name: textile-postgres
@@ -43,7 +59,7 @@ services:
   #  networks:
   #    - fiware-net
 
-  # 4. Middleware Personalizado (opcional)
+  # 5. Middleware Personalizado (opcional)
   #persistency-bridge:
   #  build: ./bridge-service
   #  container_name: textile-bridge
